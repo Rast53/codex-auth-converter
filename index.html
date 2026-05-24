@@ -73,6 +73,11 @@
     .kv code { overflow-wrap:anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; }
     .fine { margin-top:18px; color: var(--muted); font-size:12px; }
     .fine b { color: var(--text); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent2); }
+    .quick-link { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: rgba(122,167,255,.08); border: 1px solid rgba(122,167,255,.18); color: var(--muted); font-size: 13px; }
+    .quick-link b { color: var(--text); }
+    .footer { margin-top: 22px; display: flex; justify-content: center; color: var(--muted); font-size: 13px; }
     .out { min-height: 260px; display:block; margin-top: 0; }
   </style>
 </head>
@@ -90,6 +95,7 @@
       <div class="card">
         <div class="card-h"><strong>1. Session JSON</strong><span class="hint">из ChatGPT / cookies / session dump</span></div>
         <div class="card-b">
+          <p class="quick-link"><b>Где взять session JSON:</b> открой <a href="https://chatgpt.com/api/auth/session/" target="_blank" rel="noopener noreferrer">chatgpt.com/api/auth/session/</a> в браузере, где залогинен ChatGPT, и скопируй ответ сюда.</p>
           <textarea id="input" spellcheck="false" placeholder='Вставь сюда JSON с полями user, account, accessToken, sessionToken...'></textarea>
           <div class="row">
             <label class="filebtn secondary" for="file">Загрузить JSON</label>
@@ -119,6 +125,10 @@
         </div>
       </div>
     </section>
+
+    <footer class="footer">
+      <span>Project on GitHub: <a href="https://github.com/Rast53/codex-auth-converter" target="_blank" rel="noopener noreferrer">Rast53/codex-auth-converter</a></span>
+    </footer>
   </main>
 
 <script>

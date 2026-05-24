@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Codex Auth Converter</title>
+  <meta name="description" content="Конвертер ChatGPT session JSON в CLIProxyAPI/Codex auth JSON" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --panel2: #0f151d;
+      --text: #edf2f7;
+      --muted: #8b98a8;
+      --line: #243040;
+      --accent: #61e0b8;
+      --accent2: #7aa7ff;
+      --danger: #ff6b7a;
+      --warn: #ffc76b;
+      --ok: #7dffa7;
+      --shadow: 0 24px 80px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(97,224,184,.16), transparent 32rem),
+        radial-gradient(circle at 95% 12%, rgba(122,167,255,.14), transparent 34rem),
+        linear-gradient(180deg, #0b0f14 0%, #070a0e 100%);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(1040px, calc(100vw - 32px)); margin: 0 auto; padding: 44px 0 52px; }
+    header { display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom: 28px; }
+    .brand { display:flex; gap:14px; align-items:center; }
+    .logo { width:44px; height:44px; border-radius:14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 34px rgba(97,224,184,.26); }
+    h1 { margin:0; font-size: clamp(28px, 4vw, 48px); letter-spacing:-.045em; line-height:1; }
+    .subtitle { margin: 12px 0 0; color: var(--muted); max-width: 720px; font-size: 16px; }
+    .badge { color: var(--accent); border:1px solid rgba(97,224,184,.28); background: rgba(97,224,184,.08); padding:8px 12px; border-radius:999px; white-space:nowrap; font-size:13px; }
+    .grid { display:grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+    @media (max-width: 860px) { header { display:block; } .badge { display:inline-block; margin-top:18px; } .grid { grid-template-columns:1fr; } }
+    .card { background: color-mix(in oklab, var(--panel) 94%, transparent); border:1px solid rgba(255,255,255,.08); border-radius: var(--radius); box-shadow: var(--shadow); overflow:hidden; }
+    .card-h { padding:18px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:16px; align-items:center; }
+    .card-h strong { font-size:16px; }
+    .card-b { padding: 20px; }
+    textarea, input {
+      width:100%; background: #070b10; color: var(--text); border:1px solid #263241; border-radius:16px;
+      padding:14px 15px; outline:none; resize: vertical; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    textarea { min-height: 430px; }
+    textarea:focus, input:focus { border-color: rgba(97,224,184,.72); box-shadow: 0 0 0 4px rgba(97,224,184,.08); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .actions { margin: 18px 0 16px; }
+    .actions + textarea { margin-top: 0; }
+    button, .filebtn {
+      border:0; border-radius:14px; padding:12px 16px; color:#06100d; background: var(--accent); font-weight: 750;
+      cursor:pointer; transition: transform .12s ease, opacity .12s ease, background .12s ease; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    }
+    button:hover, .filebtn:hover { transform: translateY(-1px); }
+    button.secondary, .filebtn.secondary { color: var(--text); background:#1b2633; border:1px solid #2c3a4d; }
+    button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+    input[type=file] { display:none; }
+    .hint { color: var(--muted); font-size: 13px; }
+    .status { margin-top:14px; padding:12px 14px; border-radius:14px; background: #0b1118; border: 1px solid var(--line); color: var(--muted); white-space:pre-wrap; }
+    .status.ok { color: var(--ok); border-color: rgba(125,255,167,.28); background: rgba(125,255,167,.06); }
+    .status.warn { color: var(--warn); border-color: rgba(255,199,107,.32); background: rgba(255,199,107,.07); }
+    .status.err { color: var(--danger); border-color: rgba(255,107,122,.32); background: rgba(255,107,122,.07); }
+    .mini { display:grid; gap:12px; }
+    .kv { border:1px solid var(--line); border-radius:16px; padding:13px 14px; background: var(--panel2); }
+    .kv span { display:block; color:var(--muted); font-size:12px; margin-bottom:5px; }
+    .kv code { overflow-wrap:anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; }
+    .fine { margin-top:18px; color: var(--muted); font-size:12px; }
+    .fine b { color: var(--text); }
+    .out { min-height: 260px; display:block; margin-top: 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <div class="brand"><div class="logo"></div><h1>Codex Auth Converter</h1></div>
+        <p class="subtitle">Вставь ChatGPT session JSON — получишь auth JSON для импорта в CLIProxyAPI. Всё считается локально в браузере, токены никуда не отправляются.</p>
+      </div>
+      <div class="badge">codex.raclaw.ru</div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-h"><strong>1. Session JSON</strong><span class="hint">из ChatGPT / cookies / session dump</span></div>
+        <div class="card-b">
+          <textarea id="input" spellcheck="false" placeholder='Вставь сюда JSON с полями user, account, accessToken, sessionToken...'></textarea>
+          <div class="row">
+            <label class="filebtn secondary" for="file">Загрузить JSON</label>
+            <input id="file" type="file" accept="application/json,.json" />
+            <button id="convert">Собрать JSON</button>
+            <button class="secondary" id="clear">Очистить</button>
+          </div>
+          <p class="fine"><b>Важно:</b> session JSON обычно не содержит настоящий OAuth refresh_token. Если его нет, конвертер подставит sessionToken как формальный refresh_token, чтобы пройти импорт/валидацию. Автообновление после истечения JWT при этом может не работать.</p>
+          <div id="status" class="status">Жду JSON.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><strong>2. Готовый файл</strong><span class="hint">CLIProxyAPI / Codex</span></div>
+        <div class="card-b">
+          <div class="mini" id="meta">
+            <div class="kv"><span>Email</span><code>—</code></div>
+            <div class="kv"><span>Account ID</span><code>—</code></div>
+            <div class="kv"><span>Expires</span><code>—</code></div>
+            <div class="kv"><span>Refresh token</span><code>—</code></div>
+          </div>
+          <div class="row actions">
+            <button id="download" disabled>Скачать auth JSON</button>
+            <button class="secondary" id="copy" disabled>Скопировать</button>
+          </div>
+          <textarea class="out" id="output" spellcheck="false" readonly placeholder="Здесь появится готовый JSON"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const $ = id => document.getElementById(id);
+const input = $('input'), output = $('output'), statusEl = $('status');
+let lastJson = '';
+
+function setStatus(text, cls='') { statusEl.className = 'status ' + cls; statusEl.textContent = text; }
+function b64urlJson(jwt) {
+  if (!jwt || typeof jwt !== 'string') return {};
+  const parts = jwt.split('.');
+  if (parts.length < 2) return {};
+  try {
+    let s = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    s += '='.repeat((4 - s.length % 4) % 4);
+    return JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(s), c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+  } catch { return {}; }
+}
+function isoFromExp(exp) {
+  const n = Number(exp);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return new Date(n * 1000).toISOString().replace('.000Z', 'Z');
+}
+function clean(obj) { return Object.fromEntries(Object.entries(obj).filter(([,v]) => v !== '' && v !== null && v !== undefined)); }
+function convertSession(src) {
+  const access = src.accessToken || src.access_token || src.token || '';
+  const idToken = src.idToken || src.id_token || access;
+  const claims = Object.keys(b64urlJson(idToken)).length ? b64urlJson(idToken) : b64urlJson(access);
+  const authClaim = claims['https://api.openai.com/auth'] || {};
+  const profileClaim = claims['https://api.openai.com/profile'] || {};
+  const user = src.user || {};
+  const account = src.account || {};
+  const realRefresh = src.refreshToken || src.refresh_token || (src.tokens && (src.tokens.refresh_token || src.tokens.refreshToken)) || '';
+  const fallbackRefresh = src.sessionToken || src.session_token || '';
+  const refresh = realRefresh || fallbackRefresh;
+  const out = clean({
+    type: 'codex',
+    id_token: idToken,
+    access_token: access,
+    refresh_token: refresh,
+    _formal_refresh_token: realRefresh ? '' : (fallbackRefresh ? true : ''),
+    account_id: account.id || authClaim.chatgpt_account_id || (src.tokens && src.tokens.account_id) || '',
+    last_refresh: new Date().toISOString().replace('.000Z', 'Z'),
+    email: user.email || profileClaim.email || src.email || '',
+    expired: isoFromExp(claims.exp) || src.expires || src.expired || ''
+  });
+  if (!out.access_token) throw new Error('Не нашёл accessToken/access_token. Вставь полный session JSON.');
+  return out;
+}
+function renderMeta(out) {
+  $('meta').innerHTML = [
+    ['Email', out.email || '—'],
+    ['Account ID', out.account_id || '—'],
+    ['Expires', out.expired || '—'],
+    ['Refresh token', out.refresh_token ? (out._formal_refresh_token ? 'формальный из sessionToken' : 'есть настоящий/переданный') : 'нет']
+  ].map(([k,v]) => `<div class="kv"><span>${k}</span><code>${String(v).replace(/[&<>]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))}</code></div>`).join('');
+}
+function doConvert() {
+  try {
+    const src = JSON.parse(input.value.trim());
+    const out = convertSession(src);
+    const display = {...out};
+    const fileOut = {...out};
+    delete fileOut._formal_refresh_token;
+    lastJson = JSON.stringify(fileOut, null, 2) + '\n';
+    output.value = lastJson;
+    renderMeta(display);
+    $('download').disabled = false; $('copy').disabled = false;
+    if (out._formal_refresh_token) setStatus('Готово. Настоящий refresh_token не найден — подставил sessionToken как формальный refresh_token для импорта. Автообновление может не работать.', 'warn');
+    else setStatus(out.refresh_token ? 'Готово. В JSON есть refresh_token.' : 'Готово, но refresh_token не найден совсем.', out.refresh_token ? 'ok' : 'warn');
+  } catch (e) {
+    output.value = ''; lastJson = ''; $('download').disabled = true; $('copy').disabled = true;
+    setStatus('Ошибка: ' + e.message, 'err');
+  }
+}
+$('convert').onclick = doConvert;
+$('clear').onclick = () => { input.value=''; output.value=''; lastJson=''; $('download').disabled=true; $('copy').disabled=true; renderMeta({}); setStatus('Жду JSON.'); };
+$('copy').onclick = async () => { await navigator.clipboard.writeText(lastJson); setStatus('Скопировано в буфер.', 'ok'); };
+$('download').onclick = () => {
+  const blob = new Blob([lastJson], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'auth-cliproxyapi-codex.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('file').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  input.value = await f.text(); doConvert();
+};
+</script>
+</body>
+</html>

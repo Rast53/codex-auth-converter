@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Codex Auth Converter</title>
   <meta name="description" content="Конвертер ChatGPT session JSON в CLIProxyAPI/Codex auth JSON" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #0b0f14;
@@ -35,7 +36,7 @@
     .wrap { width: min(1040px, calc(100vw - 32px)); margin: 0 auto; padding: 44px 0 52px; }
     header { display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom: 28px; }
     .brand { display:flex; gap:14px; align-items:center; }
-    .logo { width:44px; height:44px; border-radius:14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 34px rgba(97,224,184,.26); }
+    .logo { width:44px; height:44px; border-radius:14px; box-shadow: 0 0 34px rgba(97,224,184,.26); }
     h1 { margin:0; font-size: clamp(28px, 4vw, 48px); letter-spacing:-.045em; line-height:1; }
     .subtitle { margin: 12px 0 0; color: var(--muted); max-width: 720px; font-size: 16px; }
     .badge { color: var(--accent); border:1px solid rgba(97,224,184,.28); background: rgba(97,224,184,.08); padding:8px 12px; border-radius:999px; white-space:nowrap; font-size:13px; }
@@ -90,7 +91,7 @@
   <main class="wrap">
     <header>
       <div>
-        <div class="brand"><div class="logo"></div><h1>Codex Auth Converter</h1></div>
+        <div class="brand"><img class="logo" src="assets/icon.svg" alt="" width="44" height="44" /><h1>Codex Auth Converter</h1></div>
         <p class="subtitle">Вставь ChatGPT session JSON — получишь auth JSON для импорта в CLIProxyAPI. Всё считается локально в браузере, токены никуда не отправляются.</p>
       </div>
       <div class="badge">codex.raclaw.ru</div>
